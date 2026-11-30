@@ -101,10 +101,26 @@ doc_id  chunk_id  domain_tag  section_title                                     
 
 ### 6.2b ScaNN ANN (`APPROX_COSINE_DISTANCE`) Using Your Vector Index
 
-For large production corpora, query `KnowledgeChunkEmbeddingIdx` with `APPROX_COSINE_DISTANCE` and a bound `@query_vector` parameter (`ARRAY<FLOAT32>`):
+Because `APPROX_COSINE_DISTANCE` requires a **constant literal or bound query parameter** (not an inline `ML.PREDICT` subquery), run this as a **two-statement workflow** — first generate the 768-dimensional embedding, then pass that vector into the ScaNN ANN search against `KnowledgeChunkEmbeddingIdx`:
+
+**Statement 1 — Generate the query embedding with `ML.PREDICT()`:**
 
 ```sql
--- Production ScaNN ANN pattern (bind @query_vector from ML.PREDICT or client SDK)
+SELECT
+  embeddings.values AS query_vector
+FROM ML.PREDICT(
+  MODEL MfgEmbeddingModel,
+  (SELECT 'Axis J3 motor drawing excessive torque and vibrating during deceleration' AS content)
+);
+```
+
+Copy the returned 768-float array from the `query_vector` result cell (everything inside `[...]`).
+
+**Statement 2 — Run the ScaNN ANN vector search using the output of Statement 1:**
+
+```sql
+-- Paste the 768 floats from Statement 1 inside ARRAY<FLOAT32>[...]
+-- (In production apps, bind this vector to a @query_vector ARRAY<FLOAT32> parameter instead.)
 SELECT
   k.doc_id,
   k.chunk_id,
@@ -112,7 +128,7 @@ SELECT
   k.section_title,
   APPROX_COSINE_DISTANCE(
     k.embedding,
-    @query_vector,
+    ARRAY<FLOAT32>[/* paste the 768 comma-separated floats from Statement 1 here */],
     options => JSON '{"num_leaves_to_search": 10}'
   ) AS approx_cosine_dist
 FROM KnowledgeChunk@{FORCE_INDEX=KnowledgeChunkEmbeddingIdx} AS k
@@ -123,7 +139,10 @@ LIMIT 5;
 ```
 
 > [!WARNING]
-> **Important Spanner ANN Constraint:** `APPROX_COSINE_DISTANCE` only accepts a **query parameter (`@query_vector`) or literal constant** as its second argument and must be ordered directly with a mandatory `LIMIT` clause (never wrap `APPROX_COSINE_DISTANCE` in `ROUND()` inside `ORDER BY` or pass a scalar subquery like `(SELECT ... FROM ML.PREDICT(...))`). In production services, embed the user prompt first, then bind `@query_vector` to get both ScaNN index acceleration and query plan caching.
+> **Important Spanner ANN Constraints:**
+> - `APPROX_COSINE_DISTANCE` only accepts a **typed `ARRAY<FLOAT32>` literal constant or bound query parameter (`@query_vector`)** as its second argument — bare `[...]` defaults to `ARRAY<FLOAT64>` and will fail type matching against `k.embedding`, and scalar subqueries like `(SELECT ... FROM ML.PREDICT(...))` are rejected.
+> - You must order directly by the `APPROX_COSINE_DISTANCE` alias with a mandatory `LIMIT` clause (never wrap it in `ROUND()` inside `ORDER BY`).
+> - In production services, embed the user prompt first (Statement 1 or Vertex AI SDK), then bind `@query_vector` (`ARRAY<FLOAT32>`) in Statement 2 to get both ScaNN index acceleration and query plan caching.
 
 ## Exercise 6.3: Core Migration Pattern — Graph-First Ontology Localization + Scoped Vector Retrieval
 

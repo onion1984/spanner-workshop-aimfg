@@ -45,10 +45,20 @@ LIMIT 5;
 -- -----------------------------------------------------------------------------
 -- Exercise 6.2b: Approximate Vector Search (ScaNN ANN) Using Vector Index
 -- Note: Spanner requires the query vector in APPROX_COSINE_DISTANCE() to be a
--- bound query parameter (@query_vector) or constant literal (not a scalar subquery).
--- Step 1 (get vector): SELECT embeddings.values FROM ML.PREDICT(MODEL MfgEmbeddingModel, (SELECT '...' AS content));
--- Step 2 (bind @query_vector in Spanner Studio Parameters or client SDK):
+-- typed ARRAY<FLOAT32> literal or bound query parameter (@query_vector).
 -- -----------------------------------------------------------------------------
+
+-- Statement 1: Generate the 768-dimensional query embedding via ML.PREDICT()
+SELECT
+  embeddings.values AS query_vector
+FROM ML.PREDICT(
+  MODEL MfgEmbeddingModel,
+  (SELECT 'Axis J3 motor drawing excessive torque and vibrating during deceleration' AS content)
+);
+
+-- Statement 2: Run ScaNN ANN vector search using the output of Statement 1
+-- Paste the 768 floats from Statement 1 inside ARRAY<FLOAT32>[...]
+-- (or replace ARRAY<FLOAT32>[...] with @query_vector in client SDKs / Parameters).
 SELECT
   k.doc_id,
   k.chunk_id,
@@ -56,7 +66,7 @@ SELECT
   k.section_title,
   APPROX_COSINE_DISTANCE(
     k.embedding,
-    @query_vector,
+    ARRAY<FLOAT32>[/* paste the 768 comma-separated floats from Statement 1 here */],
     options => JSON '{"num_leaves_to_search": 10}'
   ) AS approx_cosine_dist
 FROM KnowledgeChunk@{FORCE_INDEX=KnowledgeChunkEmbeddingIdx} AS k
