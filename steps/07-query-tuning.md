@@ -255,6 +255,7 @@ ORDER BY undocumented_concepts DESC;
 ## Official Documentation
 
 - [Best Practices for Tuning Spanner Graph Queries](https://docs.cloud.google.com/spanner/docs/graph/best-practices-tuning-queries) — Official Google Cloud reference on optimizing ISO GQL traversals, execution plans, join methods, and graph hints.
+- [Cloud Spanner Vector Search Best Practices](https://docs.cloud.google.com/spanner/docs/vector-search-best-practices) — Official Google Cloud guide on ScaNN vector index tuning (`tree_depth`, `num_leaves`, `num_leaves_to_search`), filtered vector search, and KNN vs. ANN trade-offs.
 
 ---
 
