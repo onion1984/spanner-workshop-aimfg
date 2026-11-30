@@ -28,6 +28,9 @@ Our schema models six strongly typed tables and projects them into a single prop
   - `KnowledgeChunk AS HasChunk`: strict `1:N` containment edge reusing the interleaved child table.
   - `ConceptKnowledgeLink AS MentionsChunk`: `M:N` bridge linking ontology concepts to SOP/manual/CAPA chunks, interleaved in `Concept`.
 
+> [!TIP]
+> **Why does `Asset` (and `KnowledgeChunk`) appear in both `NODE TABLES` and `EDGE TABLES`?** A Spanner Property Graph is a *logical view* over relational tables—it does not duplicate data. Because each `Asset` belongs to **exactly one** `EquipmentClass` (`N:1`), its `concept_id` foreign key already lives on the `Asset` row, so projecting `Asset AS InstanceOf` eliminates an extra physical edge table and join hop. See [Step 4, Section 4: Cardinality-Safe Edge Folding](./04-schema-best-practices.md#4-cardinality-safe-edge-folding-asset-as-instanceof) for the design rules and guardrails.
+
 ## Create the `mfg-ontology` Database
 
 1. In the Google Cloud Console, navigate to **Spanner** -> **Instances** -> **`YOUR_INSTANCE_ID`** *(e.g., `mfg-ontology-instance`)*.
