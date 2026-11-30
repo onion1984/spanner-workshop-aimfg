@@ -7,18 +7,19 @@
 
 ⏱️ **Estimated time:** ~5 min
 
-To avoid incurring ongoing Cloud Spanner charges after completing this codelab, delete the `mfg-ontology-instance` Spanner instance (which automatically deletes the `mfg-ontology` database and all tables, graphs, and indexes inside it).
+To avoid incurring ongoing Cloud Spanner charges after completing this codelab, delete your `YOUR_INSTANCE_ID` Spanner instance (which automatically deletes the `mfg-ontology` database and all tables, graphs, and indexes inside it).
 
 ## Option 1: Delete via Google Cloud Console
 
-1. Navigate to **Spanner** -> **Instances** -> **`mfg-ontology-instance`**.
+1. Navigate to **Spanner** -> **Instances** -> **`YOUR_INSTANCE_ID`**.
 2. Click **Delete instance** at the top of the page.
-3. Type `mfg-ontology-instance` to confirm and click **Delete**.
+3. Type your instance ID to confirm and click **Delete**.
 
 ## Option 2: Delete via Cloud Shell (`gcloud`)
 
 ```bash
-gcloud spanner instances delete mfg-ontology-instance --quiet
+export INSTANCE_ID="YOUR_INSTANCE_ID"
+gcloud spanner instances delete "${INSTANCE_ID}" --quiet
 ```
 
 Verify that the instance has been removed:

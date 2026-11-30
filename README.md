@@ -47,7 +47,7 @@ Navigate directly to any step below, or follow the **Previous / Next** links at 
 
 ## Prerequisites
 
-- **Workshop Organizers / Admins:** Complete [Step 2: Prerequisites — Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) before the session to provision developer Cloud Identity accounts, the `spanner-workshop-devs` security group, Spanner-to-AI IAM (`roles/spanner.serviceAgent`), and the shared `mfg-ontology-instance` Enterprise instance.
+- **Workshop Organizers / Admins:** Complete [Step 2: Prerequisites — Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) before the session to provision developer Cloud Identity accounts, the `spanner-workshop-devs` security group, Spanner-to-AI IAM (`roles/spanner.serviceAgent`), and the shared Spanner Enterprise instance (`YOUR_INSTANCE_ID`).
 - **Workshop Participants:** Sign in to the **Google Cloud Console** with your assigned developer IAM account and open **Spanner Studio** — no local Python environment or external ETL scripts are required.
 
 ---

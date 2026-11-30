@@ -10,7 +10,7 @@
 > [!IMPORTANT]
 > **Workshop Prerequisite (Organizer / Admin Setup):** This step must be completed **before the workshop** by a Google Cloud Organization / Project Administrator so that the shared Cloud Spanner Enterprise instance, developer IAM accounts, security group, and `ML.PREDICT` service agent permissions are ready in advance.
 >
-> **Workshop Participants:** If your organizer has already provisioned your developer account and the shared `mfg-ontology-instance`, you can jump straight to [Step 3: Create Database, Tables, Property Graph & Embedding Model →](./03-schema-and-graph.md).
+> **Workshop Participants:** If your organizer has already provisioned your developer account and the shared Spanner instance (`YOUR_INSTANCE_ID`), you can jump straight to [Step 3: Create Database, Tables, Property Graph & Embedding Model →](./03-schema-and-graph.md).
 
 ---
 
@@ -29,7 +29,7 @@ Enable the **Cloud Identity**, **Cloud Spanner**, and **Vertex AI / Gemini Enter
 
 ```bash
 export PROJECT_ID="YOUR_PROJECT_ID"
-export INSTANCE_ID="mfg-ontology-instance"
+export INSTANCE_ID="YOUR_INSTANCE_ID"                       # e.g., mfg-ontology-instance
 export ORG_DOMAIN="YOUR_ORG_DOMAIN.com"                     # e.g., example.com
 export GROUP_EMAIL="spanner-workshop-devs@${ORG_DOMAIN}"
 
@@ -118,7 +118,7 @@ mfg-ontology-instance  regional-asia-southeast1  ENTERPRISE  100               R
 | :--- | :--- | :--- |
 | `roles/browser` | Project | Allows developers to open and navigate the GCP project in Cloud Console. |
 | `roles/spanner.viewer` | Project | Allows developers to list and view Spanner instances in Cloud Console. |
-| `roles/spanner.databaseAdmin` | Instance (`mfg-ontology-instance`) | Allows each developer to create, query, and manage their own database in Spanner Studio without modifying instance-level capacity or billing. |
+| `roles/spanner.databaseAdmin` | Instance (`${INSTANCE_ID}`) | Allows each developer to create, query, and manage their own database in Spanner Studio without modifying instance-level capacity or billing. |
 
 ---
 
@@ -148,7 +148,7 @@ dims
 ```
 
 > [!TIP]
-> **Shared Instance Tip:** Because all attendees share `mfg-ontology-instance`, ask each developer to use a unique database name in Step 3 (for example, `mfg-ontology-dev1` or `mfg-ontology-<your-initials>`) to avoid name collisions. *(Running solo in your own project? You can use `--instance-type=free-instance` instead of `--edition=ENTERPRISE --processing-units=100` for a 90-day Free Trial instance.)*
+> **Shared Instance Tip:** Because all attendees share `${INSTANCE_ID}`, ask each developer to use a unique database name in Step 3 (for example, `mfg-ontology-dev1` or `mfg-ontology-<your-initials>`) to avoid name collisions. *(Running solo in your own project? You can use `--instance-type=free-instance` instead of `--edition=ENTERPRISE --processing-units=100` for a 90-day Free Trial instance.)*
 
 ---
 

@@ -27,9 +27,9 @@ Our schema models six strongly typed tables and projects them into a single prop
 
 ## Create the `mfg-ontology` Database
 
-1. In the Google Cloud Console, navigate to **Spanner** -> **Instances** -> **`mfg-ontology-instance`**.
+1. In the Google Cloud Console, navigate to **Spanner** -> **Instances** -> **`YOUR_INSTANCE_ID`** *(e.g., `mfg-ontology-instance`)*.
 2. Click **Create database**.
-3. Set **Database name** to `mfg-ontology` *(if sharing `mfg-ontology-instance` in a group workshop, append your username or initials, e.g., `mfg-ontology-dev1`)*.
+3. Set **Database name** to `mfg-ontology` *(if sharing a workshop instance, append your username or initials, e.g., `mfg-ontology-dev1`)*.
 4. Under **Database dialect**, select **GoogleSQL**.
 5. Click **Create**.
 
