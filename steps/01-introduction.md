@@ -1,6 +1,6 @@
 [🏠 Workshop Home](../README.md) &nbsp;|&nbsp; [← Workshop Home](../README.md) &nbsp;|&nbsp; [Next: Step 2 →](./02-setup.md)
 
-<sub>**Steps:** **1. Introduction** · [2. Setup](./02-setup.md) · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
+<sub>**Steps:** **1. Introduction** · [2. Prerequisites](./02-setup.md) · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
 
 ---
 # Step 1: Introduction & Scenario Overview
@@ -64,4 +64,4 @@ your application must traverse the robotics/PLC ontology to locate canonical roo
 
 | Previous | Home | Next |
 | :--- | :---: | ---: |
-| [← Workshop Home](../README.md) | [🏠 Workshop Home](../README.md) | [Step 2: Setup →](./02-setup.md) |
+| [← Workshop Home](../README.md) | [🏠 Workshop Home](../README.md) | [Step 2: Prerequisites →](./02-setup.md) |

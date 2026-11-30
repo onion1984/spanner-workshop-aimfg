@@ -1,6 +1,6 @@
 [🏠 Workshop Home](../README.md) &nbsp;|&nbsp; [← Previous: Step 2](./02-setup.md) &nbsp;|&nbsp; [Next: Step 4 →](./04-schema-best-practices.md)
 
-<sub>**Steps:** [1. Introduction](./01-introduction.md) · [2. Setup](./02-setup.md) · **3. Schema & Graph** · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
+<sub>**Steps:** [1. Introduction](./01-introduction.md) · [2. Prerequisites](./02-setup.md) · **3. Schema & Graph** · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
 
 ---
 # Step 3: Create Database, Tables, Property Graph & Embedding Model
@@ -29,7 +29,7 @@ Our schema models six strongly typed tables and projects them into a single prop
 
 1. In the Google Cloud Console, navigate to **Spanner** -> **Instances** -> **`mfg-ontology-instance`**.
 2. Click **Create database**.
-3. Set **Database name** to `mfg-ontology`.
+3. Set **Database name** to `mfg-ontology` *(if sharing `mfg-ontology-instance` in a group workshop, append your username or initials, e.g., `mfg-ontology-dev1`)*.
 4. Under **Database dialect**, select **GoogleSQL**.
 5. Click **Create**.
 
@@ -226,4 +226,4 @@ In Spanner Studio's left-hand Explorer pane, expand **Graphs** -> **`MfgOntology
 
 | Previous | Home | Next |
 | :--- | :---: | ---: |
-| [← Step 2: Setup](./02-setup.md) | [🏠 Workshop Home](../README.md) | [Step 4: Schema Best Practices →](./04-schema-best-practices.md) |
+| [← Step 2: Prerequisites](./02-setup.md) | [🏠 Workshop Home](../README.md) | [Step 4: Schema Best Practices →](./04-schema-best-practices.md) |

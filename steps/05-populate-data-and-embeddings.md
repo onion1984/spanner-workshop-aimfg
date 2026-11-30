@@ -1,6 +1,6 @@
 [🏠 Workshop Home](../README.md) &nbsp;|&nbsp; [← Previous: Step 4](./04-schema-best-practices.md) &nbsp;|&nbsp; [Next: Step 6 →](./06-multimodal-queries.md)
 
-<sub>**Steps:** [1. Introduction](./01-introduction.md) · [2. Setup](./02-setup.md) · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · **5. Populate Data** · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
+<sub>**Steps:** [1. Introduction](./01-introduction.md) · [2. Prerequisites](./02-setup.md) · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · **5. Populate Data** · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
 
 ---
 # Step 5: Populate Synthetic Robotics & PLC Data with Inline Embeddings

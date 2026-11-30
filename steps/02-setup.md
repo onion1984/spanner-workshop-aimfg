@@ -1,80 +1,110 @@
 [🏠 Workshop Home](../README.md) &nbsp;|&nbsp; [← Previous: Step 1](./01-introduction.md) &nbsp;|&nbsp; [Next: Step 3 →](./03-schema-and-graph.md)
 
-<sub>**Steps:** [1. Introduction](./01-introduction.md) · **2. Setup** · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
+<sub>**Steps:** [1. Introduction](./01-introduction.md) · **2. Prerequisites** · [3. Schema & Graph](./03-schema-and-graph.md) · [4. Schema Best Practices](./04-schema-best-practices.md) · [5. Populate Data](./05-populate-data-and-embeddings.md) · [6. Multi-Modal Queries](./06-multimodal-queries.md) · [7. Query Tuning](./07-query-tuning.md) · [8. Clean Up](./08-cleanup.md)</sub>
 
 ---
-# Step 2: Setup Cloud Spanner & Gemini Enterprise Agent Platform
+# Step 2: Prerequisites — Spanner Instance, Developer IAM Accounts & Permissions
 
-⏱️ **Estimated time:** ~10 min
+⏱️ **Estimated time:** ~15 min (Admin pre-workshop preparation)
 
-## Self-paced environment setup
+> [!IMPORTANT]
+> **Workshop Prerequisite (Organizer / Admin Setup):** This step must be completed **before the workshop** by a Google Cloud Organization / Project Administrator so that the shared Cloud Spanner Enterprise instance, developer IAM accounts, security group, and `ML.PREDICT` service agent permissions are ready in advance.
+>
+> **Workshop Participants:** If your organizer has already provisioned your developer account and the shared `mfg-ontology-instance`, you can jump straight to [Step 3: Create Database, Tables, Property Graph & Embedding Model →](./03-schema-and-graph.md).
 
-1. Sign in to the [Google Cloud Console](https://console.cloud.google.com/) and create a new project or select an existing one with an active billing account attached (billing is required even for a Spanner Free Trial instance).
-2. Note your immutable **Project ID** (`PROJECT_ID`), which you will substitute into the `CREATE MODEL` DDL statement in Step 3.
-3. From the top-right toolbar of the Google Cloud Console, click **Activate Cloud Shell** to open a browser-based terminal with `gcloud` pre-installed.
+---
 
-Verify your active account and target project in Cloud Shell:
+## 2.1 Create Developer User Accounts (Cloud Identity / Google Workspace)
 
-```bash
-gcloud auth list
-gcloud config list project
-```
+In the **[Google Admin Console](https://admin.google.com)** (**Directory** -> **Users**), provision a **Cloud Identity (Free)** account for each attending developer:
 
-If your project is not yet configured, set it explicitly:
+- Create accounts manually via **Add new user** or in bulk via **Bulk update users** (CSV upload), **or**
+- Provision them automatically via your corporate SSO/IdP directory sync (e.g., Microsoft Entra ID or Okta).
+
+---
+
+## 2.2 Enable APIs, Create Developer Security Group & Add Members
+
+Enable the **Cloud Identity**, **Cloud Spanner**, and **Vertex AI / Gemini Enterprise Agent Platform** (`aiplatform.googleapis.com`) APIs, create a security group for workshop attendees, and add each developer account to the group:
 
 ```bash
 export PROJECT_ID="YOUR_PROJECT_ID"
-gcloud config set project "${PROJECT_ID}"
+export INSTANCE_ID="mfg-ontology-instance"
+export ORG_DOMAIN="YOUR_ORG_DOMAIN.com"                     # e.g., example.com
+export GROUP_EMAIL="spanner-workshop-devs@${ORG_DOMAIN}"
+
+gcloud services enable cloudidentity.googleapis.com spanner.googleapis.com aiplatform.googleapis.com \
+  --project="${PROJECT_ID}"
+
+gcloud identity groups create "${GROUP_EMAIL}" \
+  --organization="${ORG_DOMAIN}" \
+  --display-name="Spanner Workshop Developers" \
+  --group-type=security \
+  --with-initial-owner
+
+for DEV in dev1@${ORG_DOMAIN} dev2@${ORG_DOMAIN}; do
+  gcloud identity groups memberships add \
+    --group-email="${GROUP_EMAIL}" \
+    --member-email="${DEV}" \
+    --roles="MEMBER"
+done
 ```
 
-## Enable Required APIs
+---
 
-Enable both the **Cloud Spanner API** and the **Gemini Enterprise Agent Platform API** (`aiplatform.googleapis.com`, which hosts the `text-embedding-005` publisher model):
+## 2.3 Configure Spanner-to-AI Model IAM (`CREATE MODEL` & `ML.PREDICT`)
+
+Explicitly provision Cloud Spanner's Google-managed service identity and bind `roles/spanner.serviceAgent` on the project so Spanner can invoke `text-embedding-005` via `ML.PREDICT`:
 
 ```bash
-gcloud services enable spanner.googleapis.com aiplatform.googleapis.com
+export PROJECT_NUMBER="$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"
+
+gcloud beta services identity create \
+  --service=spanner.googleapis.com \
+  --project="${PROJECT_ID}"
+
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-spanner.iam.gserviceaccount.com" \
+  --role="roles/spanner.serviceAgent"
 ```
 
-You should see output similar to:
+> [!TIP]
+> If the `text-embedding-005` model endpoint is called in a *different* Google Cloud project than the Spanner instance, grant `roles/spanner.serviceAgent` to `service-${PROJECT_NUMBER}@gcp-sa-spanner.iam.gserviceaccount.com` on that target AI project as well.
 
-```text
-Operation "operations/acf.p2-..." finished successfully.
-```
+---
 
-## Provision a Cloud Spanner Instance
+## 2.4 Pre-Create the Shared Spanner Enterprise Instance & Grant Group Access
 
-You can create the instance in the **Google Cloud Console** (**Spanner** -> **Instances** -> **Create Instance**) or directly from Cloud Shell. Choose **Option A (Free Trial)** for zero-cost learning or **Option B (Enterprise Edition)** for dedicated compute and repeatable performance benchmarks.
-
-### Option A (Primary — Workshop Free Trial Instance)
-
-A Cloud Spanner Free Trial instance is free for 90 days (up to 10 GB storage) and unlocks **Enterprise features** including Spanner Graph, ScaNN Vector Search, Full-Text Search, and `ML.PREDICT`.
+Provision a shared 100-PU **Enterprise** instance in `regional-asia-southeast1` (Spanner Graph and ScaNN Vector Indexes require Enterprise or Enterprise Plus edition) and grant the developer security group least-privilege access to browse the project, view the Spanner instance, and create/manage their own workshop databases:
 
 ```bash
-gcloud spanner instances create mfg-ontology-instance \
-  --config=regional-asia-southeast1 \
-  --description="Mfg Ontology Workshop" \
-  --instance-type=free-instance
-```
-
-### Option B (Dedicated / Benchmark — Enterprise Edition)
-
-If your project has already used its Free Trial quota or you are running a shared enterprise workshop, provision a 100-PU **Enterprise** instance (Spanner Graph and ScaNN Vector Indexes require Enterprise or Enterprise Plus edition):
-
-```bash
-gcloud spanner instances create mfg-ontology-instance \
+gcloud spanner instances create "${INSTANCE_ID}" \
+  --project="${PROJECT_ID}" \
   --config=regional-asia-southeast1 \
   --description="Mfg Ontology Workshop" \
   --edition=ENTERPRISE \
   --processing-units=100
+
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="group:${GROUP_EMAIL}" --role="roles/browser"
+
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="group:${GROUP_EMAIL}" --role="roles/spanner.viewer"
+
+gcloud spanner instances add-iam-policy-binding "${INSTANCE_ID}" \
+  --project="${PROJECT_ID}" \
+  --member="group:${GROUP_EMAIL}" --role="roles/spanner.databaseAdmin"
 ```
 
 > [!WARNING]
 > Spanner display names (`--description`) must be between 4 and 30 characters. Exceeding 30 characters returns an `INVALID_ARGUMENT` error.
 
-Verify that your instance is `READY`:
+Verify that the instance is `READY`:
 
 ```bash
-gcloud spanner instances list --format="table(name,config,edition,processingUnits,state)"
+gcloud spanner instances list \
+  --project="${PROJECT_ID}" \
+  --format="table(name,config,edition,processingUnits,state)"
 ```
 
 You should see output similar to:
@@ -84,8 +114,41 @@ NAME                   CONFIG                    EDITION     PROCESSING_UNITS  S
 mfg-ontology-instance  regional-asia-southeast1  ENTERPRISE  100               READY
 ```
 
+| IAM Role | Scope | Purpose |
+| :--- | :--- | :--- |
+| `roles/browser` | Project | Allows developers to open and navigate the GCP project in Cloud Console. |
+| `roles/spanner.viewer` | Project | Allows developers to list and view Spanner instances in Cloud Console. |
+| `roles/spanner.databaseAdmin` | Instance (`mfg-ontology-instance`) | Allows each developer to create, query, and manage their own database in Spanner Studio without modifying instance-level capacity or billing. |
+
+---
+
+## 2.5 Quick Smoke Test Using a Developer IAM Account
+
+Sign in with one of the newly provisioned developer accounts (`dev1@${ORG_DOMAIN}`) and run the following smoke test to verify end-to-end Spanner DDL permissions, `text-embedding-005` connectivity in `asia-southeast1`, and `ML.PREDICT` IAM bindings, then clean up the temporary database:
+
+```bash
+# Authenticate as a developer account and verify Spanner + text-embedding-005 + IAM
+gcloud spanner databases create smoke-test \
+  --instance="${INSTANCE_ID}" --project="${PROJECT_ID}" \
+  --ddl="CREATE MODEL TestEmbed INPUT(content STRING(MAX)) OUTPUT(embeddings STRUCT<values ARRAY<FLOAT32>>) REMOTE OPTIONS (endpoint='//aiplatform.googleapis.com/projects/${PROJECT_ID}/locations/asia-southeast1/publishers/google/models/text-embedding-005')"
+
+gcloud spanner databases execute-sql smoke-test \
+  --instance="${INSTANCE_ID}" --project="${PROJECT_ID}" \
+  --sql="SELECT ARRAY_LENGTH(embeddings.values) AS dims FROM ML.PREDICT(MODEL TestEmbed, (SELECT 'hello spanner' AS content))"
+
+gcloud spanner databases delete smoke-test \
+  --instance="${INSTANCE_ID}" --project="${PROJECT_ID}" --quiet
+```
+
+Expected query output:
+
+```text
+dims
+768
+```
+
 > [!TIP]
-> **IAM for `ML.PREDICT`:** When Spanner and the Gemini Enterprise Agent Platform model endpoint reside in the same project, Cloud Spanner automatically provisions its Google-managed service agent (`service-PROJECT_NUMBER@gcp-sa-spanner.iam.gserviceaccount.com`) with `roles/spanner.serviceAgent` on your first `CREATE MODEL` statement. If you call a model in a *different* GCP project, grant `roles/spanner.serviceAgent` to that service agent on the target AI project.
+> **Shared Instance Tip:** Because all attendees share `mfg-ontology-instance`, ask each developer to use a unique database name in Step 3 (for example, `mfg-ontology-dev1` or `mfg-ontology-<your-initials>`) to avoid name collisions. *(Running solo in your own project? You can use `--instance-type=free-instance` instead of `--edition=ENTERPRISE --processing-units=100` for a 90-day Free Trial instance.)*
 
 ---
 

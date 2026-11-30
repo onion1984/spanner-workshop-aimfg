@@ -20,7 +20,7 @@ Navigate directly to any step below, or follow the **Previous / Next** links at 
 | Step | Topic | Duration | Companion SQL |
 | :---: | :--- | :---: | :--- |
 | **1** | [Introduction & Scenario Overview](./steps/01-introduction.md) | 10 min | — |
-| **2** | [Setup Cloud Spanner & Gemini Enterprise Agent Platform](./steps/02-setup.md) | 10 min | — |
+| **2** | [Prerequisites: Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) | 15 min *(Admin)* | — |
 | **3** | [Create Database, Tables, Property Graph & Embedding Model](./steps/03-schema-and-graph.md) | 15 min | [`01_schema_graph_model.sql`](./sql/01_schema_graph_model.sql) |
 | **4** | [Schema Design Best Practices](./steps/04-schema-best-practices.md) | 15 min | — |
 | **5** | [Populate Synthetic Robotics & PLC Data with Inline Embeddings](./steps/05-populate-data-and-embeddings.md) | 10 min | [`02_populate_with_embeddings.sql`](./sql/02_populate_with_embeddings.sql)<br>[`03_postload_indexes.sql`](./sql/03_postload_indexes.sql) |
@@ -47,9 +47,8 @@ Navigate directly to any step below, or follow the **Previous / Next** links at 
 
 ## Prerequisites
 
-- A Google Cloud project with an active billing account (required even for the zero-cost 90-day Spanner Free Trial instance).
-- Access to **Google Cloud Console** (Spanner Studio) and **Cloud Shell** (or local `gcloud` CLI).
-- No local Python environment or external ETL scripts required — every step runs directly in Cloud Shell and Spanner Studio.
+- **Workshop Organizers / Admins:** Complete [Step 2: Prerequisites — Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) before the session to provision developer Cloud Identity accounts, the `spanner-workshop-devs` security group, Spanner-to-AI IAM (`roles/spanner.serviceAgent`), and the shared `mfg-ontology-instance` Enterprise instance.
+- **Workshop Participants:** Sign in to the **Google Cloud Console** with your assigned developer IAM account and open **Spanner Studio** — no local Python environment or external ETL scripts are required.
 
 ---
 
