@@ -21,7 +21,10 @@ From this step through Step 7, you will perform all database creation, schema au
 
 Our schema models six strongly typed tables and projects them into a single property graph (`MfgOntologyGraph`):
 
-- **Node Tables:** `Concept`, `Asset`, `KnowledgeDoc`, and `KnowledgeChunk` (interleaved child of `KnowledgeDoc` with full composite key `(doc_id, chunk_id)`).
+- **Node Tables:**
+  - `Concept`: the canonical ontology vocabulary storing all 6 abstract domain tiers (`WorkcellDomain`, `EquipmentClass`, `Subsystem`, `Component`, `FailureMode`, and `Symptom` alarm codes such as `ALM-SRV-410`), acting as the semantic spine that connects physical machines (`Asset`) to troubleshooting documents (`KnowledgeChunk`). It also serves as the `INTERLEAVE IN PARENT` anchor for outgoing graph edges and flags root taxonomy super-nodes via `is_hub`.
+  - `Asset`: physical shop-floor robots and PLCs (e.g., `ROB-6AX-01` in `Workcell-A1`) with criticality and operational status.
+  - `KnowledgeDoc` and `KnowledgeChunk`: OEM manuals, SOPs, CAPAs, and their embedded text chunks (`KnowledgeChunk` is an interleaved child of `KnowledgeDoc` with composite key `(doc_id, chunk_id)`).
 - **Edge Tables:**
   - `ConceptRelation` (`RelatedTo`): self-referential ontology hierarchy and causal edges (`IS_A`, `HAS_PART`, `CAUSES`, `INDICATES`, `CONNECTED_TO`, `MONITORS`), interleaved in source `Concept`.
   - `Asset AS InstanceOf`: folded `N:1` edge mapping each physical robot/PLC to its `EquipmentClass` concept without an extra edge table.
