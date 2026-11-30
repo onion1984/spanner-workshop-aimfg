@@ -1,0 +1,14 @@
+# Local codelab build & export artifacts
+__pycache__/
+*.pyc
+html/
+build_html.sh
+export_gdoc.py
+*.lab.md
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
