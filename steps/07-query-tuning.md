@@ -252,6 +252,10 @@ ORDER BY undocumented_concepts DESC;
 | **Selective Reverse Traversal** | `<-[@{FORCE_INDEX=ConceptRelationByDst} r:RelatedTo]-` | Verify with **Explanation** that `Rows Scanned` and elapsed time drop; revert any hint that regresses latency. |
 | **Passing Sets Across `NEXT`** | Pass the bound node variable directly (`RETURN DISTINCT c NEXT MATCH (c:Concept)...`) | **Never** pass `ARRAY_AGG(c.concept_id)` + `WHERE c.concept_id IN UNNEST(ids)` across `NEXT` — it forces a full scan with per-row `ArrayUnnest`. |
 
+## Official Documentation
+
+- [Best Practices for Tuning Spanner Graph Queries](https://docs.cloud.google.com/spanner/docs/graph/best-practices-tuning-queries) — Official Google Cloud reference on optimizing ISO GQL traversals, execution plans, join methods, and graph hints.
+
 ---
 
 | Previous | Home | Next |

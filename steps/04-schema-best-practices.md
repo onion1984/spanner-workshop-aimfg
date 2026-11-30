@@ -53,6 +53,10 @@ Each physical factory `Asset` belongs to **exactly one** `EquipmentClass` (`many
 - **Build After Bulk Load & Auto-Tune:** Omit `tree_depth` and `num_leaves` on small-to-medium tables so Spanner auto-selects cluster geometry. For large production tables, target **200 to 1,000 rows per leaf** (`tree_depth = 2` for <10M rows; `tree_depth = 3` up to ~10B rows).
 - **Filtered Vector Search Layout:** Include low-cardinality filter columns in `STORING (domain_tag, section_title)` for leaf-level filtering (used in this lab), or add highly selective equality columns as extra key columns after the embedding column (`ON KnowledgeChunk(embedding, domain_tag)`), or build a partial vector index (`WHERE domain_tag = 'ROBOTICS' AND embedding IS NOT NULL`).
 
+## Official Documentation
+
+- [Cloud Spanner Schema Design Best Practices](https://docs.cloud.google.com/spanner/docs/schema-design) — Official Google Cloud guide covering primary key design, avoiding hotspots, table interleaving, secondary indexes, and foreign keys.
+
 ---
 
 | Previous | Home | Next |
