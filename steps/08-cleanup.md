@@ -7,6 +7,9 @@
 
 ⏱️ **Estimated time:** ~5 min
 
+> [!CAUTION]
+> **Shared Workshop Instance:** Because all participants share the same Spanner instance and `mfg-ontology` database, only the **workshop organizer / admin** should run this cleanup step after **all** participants have completed the workshop.
+
 To avoid incurring ongoing Cloud Spanner charges after completing this codelab, delete your `YOUR_INSTANCE_ID` Spanner instance (which automatically deletes the `mfg-ontology` database and all tables, graphs, and indexes inside it).
 
 ## Option 1: Delete via Google Cloud Console

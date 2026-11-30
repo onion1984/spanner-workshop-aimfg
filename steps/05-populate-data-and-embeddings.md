@@ -7,6 +7,9 @@
 
 ⏱️ **Estimated time:** ~10 min
 
+> [!IMPORTANT]
+> **Shared Database Workshop — Run by One Participant Only:** Because all participants share the same `mfg-ontology` database, only the **one designated participant (or instructor)** running Steps 3–5 should execute the `INSERT` statements and index builds in this step. Running them concurrently from multiple accounts will cause primary-key conflicts. Once verification in [Section 5.5](#verify-loaded-counts--embeddings) succeeds, **all participants** can proceed to [Step 6: Multi-Modal Queries →](./06-multimodal-queries.md).
+
 > [!NOTE]
 > **Companion SQL scripts for this step:**
 > - [`sql/02_populate_with_embeddings.sql`](../sql/02_populate_with_embeddings.sql) — Curated ontology data, inline `ML.PREDICT` embeddings, and hub amplification

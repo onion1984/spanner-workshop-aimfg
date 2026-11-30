@@ -10,7 +10,7 @@
 > [!IMPORTANT]
 > **Workshop Prerequisite (Organizer / Admin Setup):** This step must be completed **before the workshop** by a Google Cloud Organization / Project Administrator so that the shared Cloud Spanner Enterprise instance, developer IAM accounts, security group, and `ML.PREDICT` service agent permissions are ready in advance.
 >
-> **Workshop Participants:** If your organizer has already provisioned your developer account and the shared Spanner instance (`YOUR_INSTANCE_ID`), you can jump straight to [Step 3: Create Database, Tables, Property Graph & Embedding Model →](./03-schema-and-graph.md).
+> **Workshop Participants:** If your organizer has already provisioned your developer account and the shared Spanner instance (`YOUR_INSTANCE_ID`), coordinate who will run **Steps 3–5** to initialize the shared `mfg-ontology` database — only **one participant** needs to run Steps 3–5, and everyone else can review [Step 4](./04-schema-best-practices.md) and then join together at [Step 6: Multi-Modal Queries →](./06-multimodal-queries.md).
 
 ---
 
@@ -118,7 +118,7 @@ mfg-ontology-instance  regional-asia-southeast1  ENTERPRISE  100               R
 | :--- | :--- | :--- |
 | `roles/browser` | Project | Allows developers to open and navigate the GCP project in Cloud Console. |
 | `roles/spanner.viewer` | Project | Allows developers to list and view Spanner instances in Cloud Console. |
-| `roles/spanner.databaseAdmin` | Instance (`${INSTANCE_ID}`) | Allows each developer to create, query, and manage their own database in Spanner Studio without modifying instance-level capacity or billing. |
+| `roles/spanner.databaseAdmin` | Instance (`${INSTANCE_ID}`) | Allows workshop developers to create, inspect, and query the shared `mfg-ontology` database in Spanner Studio without modifying instance-level capacity or billing. |
 
 ---
 
@@ -148,7 +148,7 @@ dims
 ```
 
 > [!TIP]
-> **Shared Instance Tip:** Because all attendees share `${INSTANCE_ID}`, ask each developer to use a unique database name in Step 3 (for example, `mfg-ontology-dev1` or `mfg-ontology-<your-initials>`) to avoid name collisions. *(Running solo in your own project? You can use `--instance-type=free-instance` instead of `--edition=ENTERPRISE --processing-units=100` for a 90-day Free Trial instance.)*
+> **Shared Database Tip:** All attendees work on the **same `mfg-ontology` database** inside `${INSTANCE_ID}`. Designate **one participant (or the instructor)** to run **Steps 3–5** (schema creation, data load, and index builds); once populated, everyone runs **Steps 6–7** concurrently. *(Running solo in your own project? You can use `--instance-type=free-instance` instead of `--edition=ENTERPRISE --processing-units=100` for a 90-day Free Trial instance.)*
 
 ---
 

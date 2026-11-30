@@ -7,6 +7,9 @@
 
 ⏱️ **Estimated time:** ~15 min
 
+> [!IMPORTANT]
+> **Shared Database Workshop — Run by One Participant Only:** All participants work on the **same `mfg-ontology` database**. Only **one designated participant (or the instructor)** should execute **Steps 3 through 5** (database creation, schema DDL, data population, and index builds). All other participants can follow along, read [Step 4: Schema Design Best Practices](./04-schema-best-practices.md), and then join in at [Step 6: Multi-Modal Queries](./06-multimodal-queries.md) once the shared database is ready.
+
 > [!NOTE]
 > **Companion SQL script:** [`sql/01_schema_graph_model.sql`](../sql/01_schema_graph_model.sql) — Core tables, property graph, and embedding model DDL.
 
@@ -29,7 +32,7 @@ Our schema models six strongly typed tables and projects them into a single prop
 
 1. In the Google Cloud Console, navigate to **Spanner** -> **Instances** -> **`YOUR_INSTANCE_ID`** *(e.g., `mfg-ontology-instance`)*.
 2. Click **Create database**.
-3. Set **Database name** to `mfg-ontology` *(if sharing a workshop instance, append your username or initials, e.g., `mfg-ontology-dev1`)*.
+3. Set **Database name** to `mfg-ontology`.
 4. Under **Database dialect**, select **GoogleSQL**.
 5. Click **Create**.
 

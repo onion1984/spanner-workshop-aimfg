@@ -17,16 +17,19 @@ Build, query, and tune a **single unified Cloud Spanner multi-modal database** �
 
 Navigate directly to any step below, or follow the **Previous / Next** links at the top and bottom of every page.
 
-| Step | Topic | Duration | Companion SQL |
-| :---: | :--- | :---: | :--- |
-| **1** | [Introduction & Scenario Overview](./steps/01-introduction.md) | 10 min | — |
-| **2** | [Prerequisites: Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) | 15 min *(Admin)* | — |
-| **3** | [Create Database, Tables, Property Graph & Embedding Model](./steps/03-schema-and-graph.md) | 15 min | [`01_schema_graph_model.sql`](./sql/01_schema_graph_model.sql) |
-| **4** | [Schema Design Best Practices](./steps/04-schema-best-practices.md) | 15 min | — |
-| **5** | [Populate Synthetic Robotics & PLC Data with Inline Embeddings](./steps/05-populate-data-and-embeddings.md) | 10 min | [`02_populate_with_embeddings.sql`](./sql/02_populate_with_embeddings.sql)<br>[`03_postload_indexes.sql`](./sql/03_postload_indexes.sql) |
-| **6** | [Multi-Modal Queries (Graph + Vector + Full-Text + Relational)](./steps/06-multimodal-queries.md) | 30 min | [`04_multimodal_queries.sql`](./sql/04_multimodal_queries.sql) |
-| **7** | [Graph Query Best Practices & Execution Plan Profiling](./steps/07-query-tuning.md) | 20 min | [`05_query_tuning_before_after.sql`](./sql/05_query_tuning_before_after.sql) |
-| **8** | [Clean Up](./steps/08-cleanup.md) | 5 min | — |
+| Step | Topic | Duration | Who Runs | Companion SQL |
+| :---: | :--- | :---: | :---: | :--- |
+| **1** | [Introduction & Scenario Overview](./steps/01-introduction.md) | 10 min | All Participants | — |
+| **2** | [Prerequisites: Spanner Instance, Developer IAM Accounts & Permissions](./steps/02-setup.md) | 15 min | Admin *(Pre-workshop)* | — |
+| **3** | [Create Database, Tables, Property Graph & Embedding Model](./steps/03-schema-and-graph.md) | 15 min | **1 Designated Participant** | [`01_schema_graph_model.sql`](./sql/01_schema_graph_model.sql) |
+| **4** | [Schema Design Best Practices](./steps/04-schema-best-practices.md) | 15 min | All Participants *(Read)* | — |
+| **5** | [Populate Synthetic Robotics & PLC Data with Inline Embeddings](./steps/05-populate-data-and-embeddings.md) | 10 min | **1 Designated Participant** | [`02_populate_with_embeddings.sql`](./sql/02_populate_with_embeddings.sql)<br>[`03_postload_indexes.sql`](./sql/03_postload_indexes.sql) |
+| **6** | [Multi-Modal Queries (Graph + Vector + Full-Text + Relational)](./steps/06-multimodal-queries.md) | 30 min | All Participants | [`04_multimodal_queries.sql`](./sql/04_multimodal_queries.sql) |
+| **7** | [Graph Query Best Practices & Execution Plan Profiling](./steps/07-query-tuning.md) | 20 min | All Participants | [`05_query_tuning_before_after.sql`](./sql/05_query_tuning_before_after.sql) |
+| **8** | [Clean Up](./steps/08-cleanup.md) | 5 min | Admin *(Post-workshop)* | — |
+
+> [!IMPORTANT]
+> **Shared Database Model:** All workshop participants work on the **same `mfg-ontology` database** inside the shared Spanner instance. To avoid DDL/DML conflicts, **only one designated participant (or the instructor)** should execute **Steps 3 through 5**. Once the database is created and populated, **all participants** run **Steps 6 and 7** concurrently against `mfg-ontology`.
 
 ---
 
