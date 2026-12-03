@@ -9,8 +9,8 @@
 -- -----------------------------------------------------------------------------
 GRAPH MfgOntologyGraph
 MATCH (a:Asset {asset_tag: 'ROB-6AX-01'})-[:InstanceOf]->(eq:Concept)
-      -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}(target:Concept)
-WHERE target.concept_type IN ('FailureMode', 'Symptom')
+      -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}
+      (target:Concept WHERE target.concept_type IN ('FailureMode', 'Symptom'))
 RETURN DISTINCT
   a.asset_tag,
   a.workcell,
@@ -18,6 +18,13 @@ RETURN DISTINCT
   target.concept_code,
   target.canonical_name
 ORDER BY target.concept_type, target.concept_code;
+
+-- Optional (Exercise 6.1 Graph Visualization in Spanner Studio Graph tab):
+-- GRAPH MfgOntologyGraph
+-- MATCH p = (a:Asset {asset_tag: 'ROB-6AX-01'})-[:InstanceOf]->(eq:Concept)
+--           -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}
+--           (target:Concept WHERE target.concept_type IN ('FailureMode', 'Symptom'))
+-- RETURN TO_JSON(p) AS path_json;
 
 -- -----------------------------------------------------------------------------
 -- Exercise 6.2a: Exact Vector Search (KNN) with Inline ML.PREDICT

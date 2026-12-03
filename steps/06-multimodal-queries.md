@@ -28,8 +28,8 @@ Start from physical 6-axis robot `ROB-6AX-01`, traverse its folded `InstanceOf` 
 ```sql
 GRAPH MfgOntologyGraph
 MATCH (a:Asset {asset_tag: 'ROB-6AX-01'})-[:InstanceOf]->(eq:Concept)
-      -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}(target:Concept)
-WHERE target.concept_type IN ('FailureMode', 'Symptom')
+      -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}
+      (target:Concept WHERE target.concept_type IN ('FailureMode', 'Symptom'))
 RETURN DISTINCT
   a.asset_tag,
   a.workcell,
@@ -58,7 +58,17 @@ ROB-6AX-01  Workcell-A1  Symptom       ALM-SRV-410           Alarm ALM-SRV-410: 
 ```
 
 > [!TIP]
-> **Tip — Spanner Studio Graph Visualization:** Modify `RETURN` to return `TO_JSON(a), TO_JSON(eq), TO_JSON(target)` (or click the **Graph** tab in Spanner Studio when querying graph elements) to visually explore the ontology neighborhood interactively.
+> **Tip — Spanner Studio Graph Visualization:** Bind the traversal to a path variable `p` and return `TO_JSON(p)` so Spanner Studio's **Graph** tab renders all intermediate nodes (`EquipmentClass`, `Subsystem`, `Component`, `FailureMode`, `Symptom`) and connecting edges (`InstanceOf`, `RelatedTo`) interactively:
+>
+> ```sql
+> GRAPH MfgOntologyGraph
+> MATCH p = (a:Asset {asset_tag: 'ROB-6AX-01'})-[:InstanceOf]->(eq:Concept)
+>           -[r:RelatedTo WHERE r.rel_type IN ('HAS_PART', 'CAUSES', 'INDICATES')]->{1,4}
+>           (target:Concept WHERE target.concept_type IN ('FailureMode', 'Symptom'))
+> RETURN TO_JSON(p) AS path_json;
+> ```
+>
+> After running the query, click the **Graph** tab in the Spanner Studio results pane to explore the ontology neighborhood visually.
 
 ## Exercise 6.2: Vector Search — Exact KNN vs. ScaNN ANN
 
