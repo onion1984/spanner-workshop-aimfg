@@ -222,12 +222,29 @@ Notice that `SOP-ROB-410-OLD` (`DEPRECATED`) does **not** appear, and both the S
 
 ## Exercise 6.4: Hybrid Tri-Modal Search (Graph + Vector + Full-Text with RRF)
 
-Pure dense vectors sometimes struggle with exact industrial error codes like `ALM-PN-204`. This query fuses **three modalities** in one Spanner statement:
+### The Shop-Floor Use Case
 
-1. **Graph:** Scope `APPROVED` chunks reachable from `PLC-SAFE-A1`.
-2. **Vector:** Rank semantically via `COSINE_DISTANCE`.
-3. **Full-Text Search:** Match exact alarm/protocol tokens (`ALM-PN-204`, `PROFINET`, `jitter`) via `SEARCH()` and `SCORE()`.
-4. **Reciprocal Rank Fusion (RRF):** Combine both rankings using `UNNEST(ARRAY(...)) WITH OFFSET` (`1 / (60 + rank)`).
+On `Workcell-A1`, the safety PLC **`PLC-SAFE-A1`** suddenly faults with alarm **`ALM-PN-204`** whenever a nearby robot arm slews at high speed. A maintenance engineer asks the AI copilot:
+
+> *"ALM-PN-204 PROFINET cyclic frames dropping during robot slewing"*
+
+In real industrial troubleshooting, **no single search modality is sufficient on its own**:
+
+| Modality Alone | Strength | Blind Spot |
+| :--- | :--- | :--- |
+| **Vector Search only** | Understands semantic intent (*"frames dropping during slewing"* → EMI, cable flex, fieldbus heartbeat loss). | Dense embeddings often blur exact alphanumeric alarm codes (`ALM-PN-204`) and protocol jargon. |
+| **Full-Text Search only** | Matches exact tokens (`ALM-PN-204`, `PROFINET`, `jitter`) with high precision. | Misses conceptually relevant fixes (e.g., an ECN on cable-tray separation or torsion harnesses) that use different phrasing. |
+| **No Graph Scope** | Searches the entire knowledge base at once. | Can surface irrelevant equipment manuals or `DEPRECATED` procedures unrelated to `PLC-SAFE-A1`. |
+
+### How This Query Fuses All Three Modalities (CTE-by-CTE)
+
+This single Cloud Spanner SQL statement runs a **4-stage retrieval pipeline** inside one ACID snapshot:
+
+1. **`QueryVec` (Inline Embedding):** Calls `ML.PREDICT(MODEL MfgEmbeddingModel, ...)` to embed the engineer's prompt into a 768-dimensional vector.
+2. **`ScopedChunks` (Modality 1 — Graph + Relational Governance):** Traverses `MfgOntologyGraph` from `PLC-SAFE-A1` across `HAS_PART`, `CAUSES`, `INDICATES`, and **`CONNECTED_TO`** (capturing connected fieldbus harnesses and downstream subsystems), filtering strictly to `approval_status = 'APPROVED'` documents.
+3. **`VectorRanked` (Modality 2 — Semantic Vector Search):** Ranks those graph-scoped chunks by `COSINE_DISTANCE` and assigns a dense semantic rank (`vec_rank = 1, 2, 3, ...`).
+4. **`FtsRanked` (Modality 3 — Exact Full-Text Search):** Uses `SEARCH()` and `SCORE()` over `chunk_tokens` to match exact industrial tokens (`ALM-PN-204 OR PROFINET OR jitter`) and assigns a lexical rank (`fts_rank = 1, 2, 3, ...`).
+5. **Final `SELECT` (Reciprocal Rank Fusion — RRF):** Because cosine distance (`0..2`, lower is better) and full-text `SCORE()` (`0..∞`, higher is better) have incompatible scales, RRF fuses their **ranks** instead of raw scores using `1 / (60 + vec_rank) + 1 / (60 + fts_rank)`. Passages that perform well on **both** semantic meaning and exact alarm keywords rise to the top.
 
 ```sql
 WITH QueryVec AS (
@@ -319,6 +336,8 @@ OEM-PLC-204   Safe Restart After Fieldbus Heartbeat Loss           0.3389       
 ECN-2026-019  Cable Tray Separation & Shield Grounding Spec        0.3515       4         1.2871     5         0.03101
 ECN-2026-019  ECN-2026-019 Shielded CAT6A Torsion Harness Upgrade  0.3716       6         1.2871     4         0.03078
 ```
+
+**Reading the results:** Look at the fifth row (`ECN-2026-019 Shielded CAT6A Torsion Harness Upgrade`) — it ranked **#6** in pure vector search (`vec_rank = 6`, which would have been cut off by a vector-only `LIMIT 5`), but its lexical match (`fts_rank = 4`) lifted its fused `rrf_score` into the Top-5 alongside the immediate `ALM-PN-204` recovery SOP (`OEM-PLC-204`).
 
 > [!TIP]
 > **GoogleSQL Pattern Tip:** Cloud Spanner GoogleSQL does not implement `ROW_NUMBER()`. Wrapping an ordered `ARRAY(SELECT AS STRUCT ... ORDER BY ...)` with `UNNEST(...) WITH OFFSET AS rank0` is the clean, idiomatic way to compute dense ranks for Reciprocal Rank Fusion inside Spanner.
